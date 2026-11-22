@@ -17,6 +17,15 @@ assert.equal(g.version,1);
 assert.ok(g.stone.isMeshStandardMaterial&&g.asphalt.isMeshStandardMaterial);
 assert.ok(g.asphalt.roughness>g.stone.roughness);
 assert.equal(g.top,.26);
+// The masonry barrel is open at water level and remains on its actual
+// crossing after district batching bakes the group's world transform.
+const moonBridge=scene.getObjectByName('qinhuai-stone-arch');
+assert.ok(moonBridge);
+scene.updateMatrixWorld(true);
+const pierRay=(x,y)=>new T.Raycaster(new T.Vector3(x,y,22),new T.Vector3(0,0,-1),0,5).intersectObject(moonBridge,true);
+assert.equal(pierRay(-34,.72).length,0,'water and boats visible through the stone arch');
+assert.ok(pierRay(-34,1.82).length>0,'real masonry above the opening');
+assert.ok(pierRay(-38.17,.45).length>0,'structural abutment at the bank');
 const overlaps=(a,b)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>1e-6&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>1e-6;
 for(const [name,cells] of Object.entries({paving:g.groundCells,roads:g.roadCells,crossings:g.crossingCells,ramps:g.rampCells,bridge:g.bridgeCells})){
  for(let i=0;i<cells.length;i++)for(let j=0;j<i;j++)assert.ok(!overlaps(cells[i],cells[j]),name+' has no coplanar overlaps');

@@ -23,5 +23,103 @@ assert.ok(traffic.cars.every(c=>c.laps>=3),'each car completes multiple laps');a
 const before=JSON.stringify(traffic.cars);traffic.update(23999/30,true);assert.equal(JSON.stringify(traffic.cars),before,'frozen shared animation clock');
 const old=traffic.cars[0].distance;traffic.update(9000,true);assert.ok(Math.abs(traffic.cars[0].distance-old)<.15,'resume cannot teleport');
 reducedMotion=true;const paused=JSON.stringify(traffic.cars);traffic.update(9001,true);assert.equal(JSON.stringify(traffic.cars),paused,'live reduced-motion setting freezes cars');reducedMotion=false;traffic.update(9001.05,true);assert.notEqual(JSON.stringify(traffic.cars),paused,'motion resumes without teleporting');
-const meshes=[];traffic.group.traverse(o=>{if(o.isMesh)meshes.push(o);});assert.equal(meshes.length,6);assert.ok(meshes.every(m=>m.isInstancedMesh));
+const meshes=[];traffic.group.traverse(o=>{if(o.isMesh)meshes.push(o);});assert.equal(meshes.length,7,'six chassis batches and one shared contact shadow');assert.ok(meshes.every(m=>m.isInstancedMesh));
+// Every physical part of the larger cars must fit the envelope checked above.
+const transform = new T.Matrix4();
+const point = new T.Vector3();
+for (const mesh of meshes) {
+ assert.equal(mesh.count,7,'six circulating cars and one stationary car in the marked bay');
+ mesh.getMatrixAt(6,transform);
+ const positions=mesh.geometry.getAttribute('position');
+ for(let vertex=0;vertex<positions.count;vertex++){
+  point.fromBufferAttribute(positions,vertex).applyMatrix4(transform);
+  assert.ok(Math.abs(point.x-traffic.parkedCar.x)<=traffic.halfWidth+.00001);
+  assert.ok(Math.abs(point.z-traffic.parkedCar.z)<=traffic.halfLength+.00001);
+  assert.ok(point.x>=-5.8 && point.x<=-2.5 && point.z>=5.055 && point.z<=8.5,'parked car fits existing paint and clears its wheel stop');
+ }
+}
+// The soft footprint is a separate ground instance. Measure real underside
+// vertices for both the parked and moving lift heights, including cold weather.
+const contact=traffic.group.getObjectByName('skimmer-contact');
+assert.ok(contact && contact.material.transparent && !contact.material.depthWrite);
+for(const i of [0,6]){
+ const groundMatrix=new T.Matrix4();contact.getMatrixAt(i,groundMatrix);
+ const ground=new T.Vector3().setFromMatrixPosition(groundMatrix);
+ const pose=i===6?traffic.parkedCar:traffic.cars[i].pose;
+ assert.ok(Math.hypot(ground.x-pose.x,ground.z-pose.z)<1e-4);
+ let bottom=Infinity,top=-Infinity;
+ for(const mesh of meshes.filter(m=>m!==contact)){
+  mesh.getMatrixAt(i,transform);const vertices=mesh.geometry.attributes.position;
+  const p=new T.Vector3();
+  for(let j=0;j<vertices.count;j++){
+   p.fromBufferAttribute(vertices,j).applyMatrix4(transform);
+   bottom=Math.min(bottom,p.y);top=Math.max(top,p.y);
+  }
+ }
+ assert.ok(bottom-ground.y>(i===6?.08:.15),'visible gap below floating vehicle '+i);
+ assert.ok(top-ground.y<1.4,'hover silhouette stays below camera');
+}
+assert.ok(traffic.halfLength*2>3.25 && traffic.halfWidth*2>1.45,'street-scale car envelope');
+// Compare the actual walking route to the entire swept body envelope of both
+// traffic lanes, irrespective of the current traffic phase or camera pause.
+vm.runInContext(fs.readFileSync(__dirname+'/../city-camera.js','utf8'),c);
+const eye=new T.PerspectiveCamera(58,1.6,.1,300);
+const walk=c.window.createHankouCamera(eye,{target:new T.Vector3()});
+// Winter raises the cars to sit over the snow. Measure the top of the actual
+// transformed geometry in this highest state for moving and parked vehicles.
+handlers['itong:set-season']({detail:{season:'winter'}});
+const maxBodyHeight=(instance)=>{
+ let top=-Infinity;
+ for(const mesh of meshes.filter(m=>m!==contact)){
+  mesh.getMatrixAt(instance,transform);
+  const vertices=mesh.geometry.getAttribute('position');
+  for(let j=0;j<vertices.count;j++){
+   point.fromBufferAttribute(vertices,j).applyMatrix4(transform);
+   top=Math.max(top,point.y);
+  }
+ }
+ return top;
+};
+const movingTop=maxBodyHeight(0),parkedTop=maxBodyHeight(6);
+const profiles=[];
+const addProfile=(pose,top)=>profiles.push({...pose,top,sin:Math.sin(pose.yaw),cos:Math.cos(pose.yaw)});
+addProfile(traffic.parkedCar,parkedTop);
+const sampleCount=8192;
+for(const lane of traffic.lanes){
+ for(let i=0;i<sampleCount;i++)addProfile(lane.pose(lane.length*i/sampleCount),movingTop);
+}
+const previous=eye.position.clone(),entrance=eye.position.clone();
+let maxStep=0, minEyeGap=Infinity, minEyeHeight=Infinity;
+const endMs=walk.duration*1000;
+assert.ok(Number.isFinite(endMs)&&endMs>0);
+const steps=Math.ceil(endMs/10);
+for(let i=0;i<=steps;i++){
+ const t=i*endMs/steps;
+ walk.update(t,true);
+ const {x,y,z}=eye.position;
+ maxStep=Math.max(maxStep,eye.position.distanceTo(previous));
+ previous.copy(eye.position);
+ minEyeHeight=Math.min(minEyeHeight,y);
+ for(const p of profiles){
+  const dx=x-p.x, dz=z-p.z;
+  if(Math.abs(dx)>4||Math.abs(dz)>4)continue;
+  const dw=Math.abs(dx*p.cos-dz*p.sin)-traffic.halfWidth;
+  const dl=Math.abs(dx*p.sin+dz*p.cos)-traffic.halfLength;
+  const vertical=Math.max(y-p.top,0);
+  minEyeGap=Math.min(minEyeGap,Math.hypot(Math.max(dw,0),Math.max(dl,0),vertical));
+ }
+}
+walk.update(endMs+10,true);
+assert.equal(walk.state,'door','the route settles at the lab after one pass');
+assert.equal(walk.progress,1);
+assert.ok(eye.position.distanceTo(entrance)<.015,'arrives at the entrance pose');
+assert.ok(maxStep<.40,'sweep covers every transition through arrival');
+// Allow one camera step for the unsampled arc and the sweep of a car corner
+// over half a lane sample, including the rotation at the tightest turn.
+const tightestTurn=Math.min(...traffic.lanes.map(lane=>lane.turnRadius));
+const cornerSpeed=1+Math.hypot(traffic.halfWidth,traffic.halfLength)/tightestTurn;
+const vehicleStep=Math.max(...traffic.lanes.map(lane=>lane.length))*cornerSpeed/(2*sampleCount);
+assert.ok(minEyeGap-maxStep-vehicleStep>.20,'walk and car body swept envelopes remain separated');
+assert.ok(minEyeHeight>1.65,'camera stays above the vehicles');
+console.log(JSON.stringify({minimumEyeToCarGap:minEyeGap,conservativeEyeClearance:minEyeGap-maxStep-vehicleStep}));
 console.log(JSON.stringify({status:'PASS',routeSamples:16384,simulationSeconds:800,laps:traffic.cars.map(c=>c.laps),minimumCenterGap:minGap,crosswalkStoppedFrames:stops,trafficDrawBatches:meshes.length}));

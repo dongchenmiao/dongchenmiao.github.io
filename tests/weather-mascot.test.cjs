@@ -35,7 +35,7 @@ for(const position of [[8,23,48],[-45,16,20],[30,40,60]]){
 assert.equal(key.shadow.camera.far,380);assert.equal(key.shadow.camera.right,100);for(const e of scene.userData.cityLighting.landmarkLights)assert.equal(e.light.intensity,0,'daytime street lights are off');
 assert.ok(daylight.nightEmitters.size>0);for(const [m] of daylight.nightEmitters)assert.equal(m.emissiveIntensity,0,'daytime windows are unlit');for(const [m,b] of daylight.materials)assert.equal(m.color.getHex(),b.day.getHex());
 select('winter');assert.equal(daylight.sunDisc.visible,false);for(const [m,power] of daylight.nightEmitters)assert.equal(m.emissiveIntensity,power,'night windows restore warm emission');for(const [m,b] of daylight.materials)assert.equal(m.color.getHex(),b.color.getHex(),'snow restores original material');assert.equal(scene.getObjectByName('clear-day-sun-sky').visible,false);assert.equal(scene.getObjectByName('seasonal-snowflakes').visible,true);assert.equal(rain.visible,false);
-select('summer');for(const [m,power] of daylight.nightEmitters)assert.equal(m.emissiveIntensity,power,'rain restores night windows');assert.equal(daylight.sunDisc.visible,false);assert.equal(rain.visible,true);assert.equal(wet.visible,true);assert.equal(scene.getObjectByName('clear-day-sun-sky').visible,false);assert.ok(key.position.clone().sub(key.target.position).normalize().distanceTo(new T.Vector3(-8,19,7).normalize())<1e-7);assert.equal(wet.material.uniforms.wetness.value,1);assert.equal(originalLamp.intensity,15);assert.equal(originalBulb.material.emissiveIntensity,2.2);assert.equal(originalGlow.material.opacity,.32);assert.equal(key.shadow.camera.far,380);assert.equal(key.shadow.camera.right,100);
+select('summer');for(const [m,power] of daylight.nightEmitters)assert.equal(m.emissiveIntensity,power,'rain restores night windows');assert.equal(daylight.sunDisc.visible,false);assert.equal(rain.visible,true);assert.equal(wet.visible,true);assert.equal(scene.getObjectByName('clear-day-sun-sky').visible,false);assert.ok(key.position.clone().sub(key.target.position).normalize().distanceTo(new T.Vector3(-26,20,11).normalize())<1e-7);assert.equal(wet.material.uniforms.wetness.value,1);assert.equal(originalLamp.intensity,15);assert.equal(originalBulb.material.emissiveIntensity,2.2);assert.equal(originalGlow.material.opacity,.32);assert.equal(key.shadow.camera.far,380);assert.equal(key.shadow.camera.right,100);
 select('clear');quality='light';select('clear');assert.equal(wet.visible,false);select('invalid');assert.equal(storage.get('itong-season'),'clear');
 // Landmark bodies must stay solid, including west-side and distant views.
 for(const name of ['nanjing-drum-tower','fuzimiao-dacheng-hall']){
@@ -62,7 +62,7 @@ select('summer');assert.equal(scene.userData.weatherTransition.active,true);asse
 now=1000;api.update(5);const before=scene.userData.weatherTransition.daylight;assert.ok(before>0&&before<1);assert.equal(rain.visible,false);assert.ok(scene.userData.weatherTransition.sunDirection.y<daylight.sunDirection.y,'sun descends during dusk');
 const bearing=key.position.clone().sub(key.target.position).normalize();assert.ok(bearing.distanceTo(scene.userData.weatherTransition.sunDirection)<1e-7,'moving sun keeps the actual key-light bearing');
 select('clear');assert.equal(scene.userData.weatherTransition.daylight,before,'reversal preserves current frame');now=8000;api.update(6);assert.equal(scene.userData.weatherTransition.active,false);assert.equal(scene.userData.weatherTransition.daylight,1);assert.equal(rain.visible,false);
-select('summer');now=12000;api.update(7);assert.equal(rain.visible,true,'rain starts only in later dark stage');assert.ok([...daylight.nightEmitters].some(([m])=>m.emissiveIntensity>0),'window lights rise with dusk');now=14500;api.update(8);assert.equal(scene.userData.weatherTransition.active,false);assert.ok(key.position.clone().sub(key.target.position).normalize().distanceTo(new T.Vector3(-8,19,7).normalize())<1e-7);
+select('summer');now=12000;api.update(7);assert.equal(rain.visible,true,'rain starts only in later dark stage');assert.ok([...daylight.nightEmitters].some(([m])=>m.emissiveIntensity>0),'window lights rise with dusk');now=14500;api.update(8);assert.equal(scene.userData.weatherTransition.active,false);assert.ok(key.position.clone().sub(key.target.position).normalize().distanceTo(new T.Vector3(-26,20,11).normalize())<1e-7);
 select('clear');now=17500;api.update(9);assert.ok(scene.userData.weatherTransition.daylight>.4);select('winter');assert.equal(scene.userData.weatherTransition.active,true);now+=7000;api.update(9);assert.equal(rain.visible,false);assert.equal(scene.getObjectByName('seasonal-snowflakes').visible,true,'snow retargets transition cleanly');
 select('clear');storage.set('yutong-motion','off');select('summer');assert.equal(scene.userData.weatherTransition.active,false);assert.equal(rain.visible,true);select('clear');assert.equal(scene.userData.weatherTransition.active,false);assert.equal(rain.visible,false);
 storage.set('yutong-motion','on');select('summer');storage.set('yutong-motion','off');api.update(10);assert.equal(scene.userData.weatherTransition.active,false,'turning motion off mid-transition snaps to final target');
@@ -106,3 +106,23 @@ for(const target of ['summer','winter','clear','winter','summer','clear']){
 now+=3062;api.update(32);assert.equal(scene.userData.weatherTransition.active,true);
 now+=1;api.update(33);assert.equal(scene.userData.weatherTransition.active,false);assert.equal(scene.userData.weatherTransition.daylight,1);
 console.log('PASS: rapid retargets retain frame continuity and complete at exactly 3200 ms');
+
+const timeline=scene.userData.weatherTransition;
+api.setTourWeather({season:'summer',start:0},true);
+assert.equal(rain.visible,true,'a tour departs in rain even with a saved clear preference');
+api.setTourWeather({season:'winter',start:4.35},false);
+api.update(33,1,5.95);
+assert.ok(Math.abs(timeline.snowfall-.5)<1e-9);
+now+=60000;
+api.update(34,1,5.95);
+assert.ok(Math.abs(timeline.snowfall-.5)<1e-9,'time away cannot advance a paused tour fade');
+api.update(35,1,7.62);
+assert.equal(timeline.snowfall,1,'the bridge is snowy');
+api.setTourWeather({season:'clear',start:12.3},false);
+api.update(36,1,15.94);
+assert.equal(timeline.daylight,1,'the campus is in daylight');
+api.setTourWeather({season:'summer',start:24.25},false);
+api.update(37,1,27.9);
+assert.equal(rain.visible,true,'rain returns before the camera parks');
+assert.equal(timeline.active,false);
+assert.equal(storage.get('itong-season'),'clear','tour cues preserve the manual preference');

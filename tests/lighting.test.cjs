@@ -19,10 +19,21 @@ for(let x=-5.5;x<=5.5;x+=.1)assert.ok(terrain.heightAt(x,5)+.04<.68,'terrain cle
 const lighting=scene.userData.cityLighting;assert.equal(lighting.landmarkLights.length,5);assert.equal(lighting.extraShadowMaps,0);assert.equal(lighting.pointLightBudget,9);
 for(const {light} of lighting.landmarkLights){assert.ok(light.isPointLight);assert.equal(light.castShadow,false);assert.ok(light.distance<=22&&light.decay===2);}
 assert.ok(lighting.physicalPalette.size>20);for(const m of lighting.physicalPalette.values()){assert.ok(m.isMeshStandardMaterial);if(['glazing','metal'].includes(m.userData.surfaceKind)){assert.ok(m.roughness>=.28&&m.roughness<=.43);}else assert.ok(m.roughness>=.78&&m.metalness<=.055);}
-let quality='full';const hemi=new T.HemisphereLight();scene.add(hemi);
-api.connect({rain:new T.Group(),wet:new T.Group(),key:new T.DirectionalLight(),fill:new T.DirectionalLight(),ground:new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial()),renderer:{},getQuality:()=>quality});
+let quality='full';const key=new T.DirectionalLight(),hemi=new T.HemisphereLight();scene.add(hemi);
+api.connect({rain:new T.Group(),wet:new T.Group(),key,fill:new T.DirectionalLight(),ground:new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial()),renderer:{},getQuality:()=>quality});
 const powers=lighting.landmarkLights.map(e=>e.light.intensity);handlers['itong:set-season']({detail:{season:'winter'}});lighting.landmarkLights.forEach((e,i)=>assert.equal(e.light.intensity,powers[i]*.83));assert.equal(hemi.intensity,1.35);
-handlers['itong:set-season']({detail:{season:'summer'}});lighting.landmarkLights.forEach((e,i)=>assert.equal(e.light.intensity,powers[i]));assert.equal(hemi.intensity,1.45);
+assert.ok(hemi.groundColor.b>hemi.groundColor.r,'cool outdoor bounce from the snow blanket');
+let facade;
+scene.getObjectByName('skyline-block-0').traverse(o=>{if(o.material?.userData.paintedElevation)facade=o.material;});
+assert.ok(facade,'far buildings use the painted-elevation shader');
+const uniforms={},testShader={uniforms,fragmentShader:'#include <opaque_fragment>'};
+facade.onBeforeCompile(testShader);assert.equal(uniforms.elevationSnow.value,1);
+handlers['itong:set-season']({detail:{season:'summer'}});lighting.landmarkLights.forEach((e,i)=>assert.equal(e.light.intensity,powers[i]));assert.equal(hemi.intensity,1.22);assert.equal(key.color.getHexString(),'ffdbc3','warm dusk key');
+assert.equal(uniforms.elevationSnow.value,0,'switching to summer restores the evening facade and window balance');
+const rainShadow=key.shadow.intensity,rainRadius=key.shadow.radius;
+handlers['itong:set-season']({detail:{season:'clear'}});
+assert.ok(rainShadow<key.shadow.intensity&&rainRadius>key.shadow.radius,'soft overcast penumbra, direct sun in clear weather');
+handlers['itong:set-season']({detail:{season:'summer'}});
 scene.userData.updateCityCutaway({position:new T.Vector3(16,10,-35)});for(const e of lighting.landmarkLights){const group=scene.getObjectByName(e.owner==='jiming'?'jiming-temple':e.owner==='campus'?'nanjing-university':e.owner==='gulou'?'nanjing-drum-tower':'fuzimiao-dacheng-hall');if(!group.visible)assert.equal(e.light.intensity,0,'hidden landmark has no ghost light');}
 console.log(JSON.stringify({status:'PASS',terrainSamples:'courtyard, front walls and all eleven stair footprints',localLights:5,scenePointLightBudget:9,additionalShadowMaps:0,physicalMaterials:lighting.physicalPalette.size}));
 
