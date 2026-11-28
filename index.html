@@ -91,36 +91,17 @@ THE SOFTWARE.
 .lab-loading-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px}
 .lab-loading-footer a{color:#c3e9d9;text-decoration:none;border-bottom:1px solid #c3e9d980;padding-bottom:2px;font-size:12px}
 .lab-loading-footer a:hover{color:#fff;border-color:#fff}
-#lab-loading-language,#lab-loading-retry{padding:8px 12px;border:1px solid #a9d6c28a;border-radius:9px;background:#204959;color:#effbf4;font:700 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;cursor:pointer}
-#lab-loading-skip[hidden],#lab-loading-retry[hidden]{display:none}
-#lab-loading-language:hover{background:#306271}
-.lab-loading-footer :focus-visible{outline:2px solid #c6f7cf;outline-offset:5px}
-.lab-loading-footer{flex-wrap:wrap}
+#lab-loading-retry{padding:8px 12px;border:1px solid #a9d6c28a;border-radius:9px;background:#204959;color:#effbf4;font:700 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;cursor:pointer}
+#lab-loading-retry[hidden]{display:none}
 @keyframes lab-loading-sweep{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
 @media(max-width:650px){.lab-loading-panel{padding:28px}.lab-loading-mark{margin-bottom:23px}}
 @media(prefers-reduced-motion:reduce){#lab-loading{transition:none}#lab-loading-fill{transition:none}#lab-loading.is-indeterminate #lab-loading-fill{animation:none;width:55%!important}}
 
-</style><link rel="stylesheet" href="./lab-experience.css?v=visual-1"><link rel="stylesheet" href="./scene-panels.css?v=round5-4"><link rel="stylesheet" href="./penelope-demo.css?v=round5-4"><link rel="stylesheet" href="./lab-personality.css?v=round5-4"><link rel="stylesheet" href="./lab-world.css?v=clear-lulu-1"><link rel="stylesheet" href="./city-tour.css?v=courtyard-9">
-<link rel="preload" href="./evening-clouds.jpg" as="image">
-<script src="./city-camera.js?v=walk-weather-10" defer></script>
-<script src="./city-surfaces.js?v=courtyard-9" defer></script>
-<script src="./city-elevations.js?v=courtyard-9" defer></script>
-<script src="./city-stonework.js?v=skylight-5" defer></script>
-<script src="./city-quay-light.js?v=skylight-5" defer></script>
-<script src="./city-glass.js?v=skylight-5" defer></script>
-<script src="./city-atmosphere.js?v=courtyard-9" defer></script>
-<script src="./city-paint.js?v=courtyard-9" defer></script>
-<script src="./city-horizon.js?v=courtyard-9" defer></script>
-<script src="./lab-world.js?v=walk-weather-10" defer></script></head><body>
-<canvas id="scene" role="img" tabindex="0" aria-label="Hankou Road, Nanjing. Use the street markers or Explore menu to open the lab and research pages."></canvas>
-
+</style><link rel="stylesheet" href="./lab-experience.css?v=round5-4"><link rel="stylesheet" href="./scene-panels.css?v=round5-4"><link rel="stylesheet" href="./penelope-demo.css?v=round5-4"><link rel="stylesheet" href="./lab-personality.css?v=round5-4"></head><body><canvas id="scene" role="img" tabindex="0" aria-label="雨夜实验室三维微缩场景。鼠标拖动旋转，滚轮缩放，右键拖动平移；触屏单指旋转，双指缩放或平移。点击左下角入口按钮进入主页，点击自动门可开关；右上角可切换中英文。双击恢复初始视角。方向键旋转，加减键缩放，Home 恢复。"></canvas>
 
 <button id="language-toggle" type="button" aria-label="Switch to English">EN</button>
 <div id="lab-interface"><button id="lab-sound-toggle" class="lab-control sound-muted" type="button" aria-pressed="false" aria-label="Enable rain ambience"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h4l5-4v14l-5-4H5zM17 8q4 4 0 8"/></svg></button>
- <div class="lab-identity"><small id="walk-author">Yutong Chen · Nanjing</small><strong id="walk-location">iTong Slab</strong></div>
- <button id="weather-toggle" class="lab-control" type="button" aria-label="Weather" aria-controls="street-weather" aria-expanded="false">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 14.1a3.7 3.7 0 0 1 .35-7.4 5.4 5.4 0 0 1 10.2.2 3.6 3.6 0 0 1 .65 7.2H5.2ZM7.4 17.4l-1.2 2.2m6.1-2.2-1.2 2.2m6-2.2-1.2 2.2"/></svg>
- </button>
+ <div class="lab-identity"><span class="lab-mark">YC.</span><div><strong>iTong Slab</strong><small data-lab-copy="space">Yutong Chen’s research space</small></div></div>
  <button id="lab-settings-toggle" class="lab-control" aria-expanded="false" aria-controls="lab-settings" aria-label="Experience settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
  <section id="lab-settings" hidden><h2 data-lab-copy="settings">Experience settings</h2><label><span data-lab-copy="motion">Motion effects</span><input id="lab-motion" type="checkbox" checked></label><label><span data-lab-copy="quality">Light rendering</span><input id="lab-quality" type="checkbox"></label><label><span data-lab-copy="start">Open homepage on future visits</span><input id="lab-start-home" type="checkbox"></label><label><span data-lab-copy="rainSound">Rain ambience</span><input id="lab-rain-sound" type="checkbox"></label><p id="lab-sound-status" role="status"></p><button id="lab-greet" type="button" class="lab-control"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 9 6 5l5 1M23 9l3-4-5 1M7 12c0-5 18-5 18 0v7c0 9-18 9-18 0ZM12 20q4 3 8 0"/><circle cx="11" cy="14" r="1"/><circle cx="21" cy="14" r="1"/></svg><span data-lab-copy="greet">Say hello to the capybara</span></button><p data-lab-copy="settingsHint">Preferences are shared with the homepage.</p></section>
  <button id="lab-menu-toggle" class="lab-control" aria-expanded="false" aria-controls="lab-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span data-lab-copy="menuToggle">Explore</span></button>
@@ -128,22 +109,10 @@ THE SOFTWARE.
  <button class="lab-menu-link" data-lab-route="penelope"><span class="lab-menu-number">01</span><span class="lab-menu-copy"><strong data-lab-copy="penelope">Penelope</strong><small data-lab-copy="paperHint">Latest paper</small></span><svg class="lab-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
  <button class="lab-menu-link" data-lab-route="research"><span class="lab-menu-number">02</span><span class="lab-menu-copy"><strong data-lab-copy="research">Research directions</strong><small data-lab-copy="researchHint">Three research themes</small></span><svg class="lab-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
  <button id="entry-hint" class="lab-menu-link"><span class="lab-menu-number">03</span><span class="lab-menu-copy"><strong id="entry-hint-title">Enter homepage</strong><small data-lab-copy="homeHint">Research & publications</small></span><svg class="lab-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></nav>
- <p class="lab-guide" data-lab-copy="guide">Select a street marker to explore</p>
- <div class="tour-controls" role="group" aria-label="Street walk">
-   <button id="tour-pause" class="lab-control" type="button">
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="tour-pause-glyph" d="M9 5v14m6-14v14"/><path class="tour-play-glyph" d="m8 5 11 7-11 7z"/></svg><span>Pause walk</span>
-   </button>
-   <button id="lab-view" class="lab-control" type="button">
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M7 20V5l10-1v16M13.5 12h.1"/></svg><span>Lab door</span>
-   </button>
- </div>
+ <p class="lab-guide" data-lab-copy="guide">Drag to orbit · Tap a marker to explore</p>
+ <button id="lab-view" class="lab-control" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>View whole scene</span></button>
 </div>
-<fieldset id="street-weather" class="season-switch" hidden>
- <legend><span lang="en">Weather</span><span lang="zh">天气</span></legend>
- <button type="button" data-season="clear" aria-pressed="false"><span lang="en">Clear</span><span lang="zh">晴天</span></button>
- <button type="button" data-season="summer" aria-pressed="true"><span lang="en">Rain</span><span lang="zh">雨天</span></button>
- <button type="button" data-season="winter" aria-pressed="false"><span lang="en">Snow</span><span lang="zh">雪天</span></button>
-</fieldset><div id="lab-hotspots"></div>
+<div id="lab-hotspots"></div>
 <div id="portal-veil" aria-hidden="true"><div class="portal-motif"><i></i><i></i><i></i></div><strong>YC. / iTong Slab</strong><small>Step into my research</small></div>
 <button id="portal-skip" class="lab-control" hidden>Skip transition</button>
 <div id="home-overlay" role="dialog" aria-modal="true" aria-label="iTong 的个人主页" aria-hidden="true">
@@ -158,7 +127,7 @@ THE SOFTWARE.
     <h1 id="lab-loading-title">Welcome to iTong Slab</h1>
     <div class="lab-loading-meta"><span id="lab-loading-stage" role="status" aria-live="polite">Loading the scene…</span><span id="lab-loading-percent">0%</span></div>
     <div id="lab-loading-progress" class="lab-loading-track" role="progressbar" aria-label="3D scene loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="lab-loading-fill"></span></div>
-    <div class="lab-loading-footer"><button id="lab-loading-language" type="button" aria-label="切换为中文">中文</button><a id="lab-loading-skip" href="./home.html" hidden>Open homepage</a><button id="lab-loading-retry" type="button" hidden>Retry</button></div>
+    <div class="lab-loading-footer"><a id="lab-loading-skip" href="./home.html">Open homepage</a><button id="lab-loading-retry" type="button" hidden>Retry</button></div>
   </div>
 </div>
-<noscript>请启用 JavaScript 观看三维场景。<a href="./home.html">直接进入个人主页 / Open homepage</a></noscript><script src="./lab-shell.js?v=loading-language-1" defer></script><script src="./penelope-demo.js?v=round5-4" defer></script><script src="./scene-panels.js?v=round5-4" defer></script><script src="./lab-personality.js?v=walk-weather-10" defer></script><script src="./lab-loader.js?v=walk-weather-10" defer></script></body></html>
+<noscript>请启用 JavaScript 观看三维场景。<a href="./home.html">直接进入个人主页 / Open homepage</a></noscript><script src="./lab-shell.js?v=round5-4" defer></script><script src="./penelope-demo.js?v=round5-4" defer></script><script src="./scene-panels.js?v=round5-4" defer></script><script src="./lab-personality.js?v=round5-4" defer></script><script src="./lab-loader.js?v=round5-4" defer></script></body></html>
